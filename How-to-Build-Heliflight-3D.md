@@ -18,7 +18,7 @@ Run these commands inside Linux:
 * cd src
 
 Ideally from here you would fork the Heliflight repo to your own account on Github and setup "git" to pull the code from your repo.  This requires some configuration in Linux that you will need to do some web searching to get working.  If you don't want to go through all the Github SSH key nonsense and aren't going to push commits to your own branch/contribute to Heliflight, then you can just run the following command:
-* git clone https://github.com/James-T1/heliflight-3d.git
+* git clone https://github.com/Heliflight3D/HeliFlight.git
 
 You probably want to switch to whatever the branch is that has the newest development going on.  Currently that is the "master" branch:
 * git checkout master
