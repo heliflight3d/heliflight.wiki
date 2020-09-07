@@ -23,9 +23,9 @@ If you need to calibrate the throttle endpoints for your ESC that uses standard 
 
 ### Servo Mixer (smix)
 
-To see detailed information on setting up the Servo mixer rules, please see the [**Servo Setup & Servo Mixing**](https://github.com/James-T1/heliflight-3d/wiki/Servo-setup-&-Servo-mixing) wiki page.
+To see detailed information on setting up the Servo mixer rules, please see the [**Servo Setup & Servo Mixing**](https://github.com/Heliflight3D/HeliFlight/wiki/Servo-setup-&-Servo-mixing) wiki page.
 
 ### More Info
 
 More info on Mixers in Heliflight can be found here:
-* https://github.com/James-T1/heliflight-3d/blob/master/docs/Mixer.md
+* https://github.com/Heliflight3D/HeliFlight/blob/master/docs/Mixer.md
