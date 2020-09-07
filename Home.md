@@ -13,20 +13,20 @@ Heliflight 3D should be considered BETA software.  Maybe even ALPHA software!  T
 ## Introduction
 Heliflight 3D is software that is open source and is available free of charge without warranty to all users.
 
-Heliflight is a Betaflight fork started by James-T1 and includes contributions from many others. It was created to provide an open flybarless controller platform for single-rotor collective pitch 3D helicopters.
+Heliflight is a Betaflight fork started by @James-T1, with heavy contributions from @pmattila, and contributions from many others. It was created to provide an open flybarless controller platform for single-rotor collective pitch 3D helicopters.
 
 
 ## Wiki Tips:   
 - Searching the Wiki-  
 Type in URL bar of the Web Browser:   
-"site:github.com/James-T1/heliflight-3d/wiki PT1" (wiki search for term 'PT1')  
+"site:github.com/Heliflight3D/HeliFlight/wiki PT1" (wiki search for term 'PT1')  
 or   
-"site:github.com/James-T1/heliflight-3d/ PT1" (broader search for term 'PT1')   
+"site:github.com/Heliflight3D/HeliFlight/ PT1" (broader search for term 'PT1')   
 
 -  Note that Default settings as well as CLI commands may change from one build to the next. Sometimes notes about this get listed in the commit history, but often not.  A method to use to keep track of changes and to check these yourself is:    
 After Flashing but before configuring, go into the CLI and "Dump" the settings.  Copy/paste this into a Text file named with the date and a description. Then on next build do this again and save to a new text file.  This allows you to check for differences by by using an Difference/Compare option in a text editor.  NotePad++ is one such editor with a good Compare feature (see the Notepad++ plug-ins).
 
-- If you can't find something in this Wiki then please try the Betaflight wiki or the [docs](https://github.com/James-T1/heliflight-3d/tree/master/docs) directory as another source for information. Note: includes some documentation from Cleanflight (and lots from Betaflight)
+- If you can't find something in this Wiki then please try the Betaflight wiki or the [docs](https://github.com/Heliflight3D/HeliFlight/tree/master/docs) directory as another source for information. Note: includes some documentation from Cleanflight (and lots from Betaflight)
 
 ## Tools
 Currently Heliflight uses Betaflight Configurator version 10.6.0.  Some things don't work (VTX tab), and other things are only accessible from the command line (CLI).  Most of the helicopter-specific configuration is done in the CLI for now.
@@ -36,7 +36,7 @@ The download links for version 10.6.0 is at the bottom of this page:  https://gi
 ## Firmware Releases
 Firmware must be built by the user.  Or if you have a standard flight controller board that supports a unified target like STM32F7X2, you might ask a developer nicely on Discord for a compiled version.  But honestly, 10% the fun is saying you compiled it yourself straight from the source code.  
 
-See more here:  https://github.com/James-T1/heliflight-3d/wiki/How-to-Build-Heliflight-3D
+See more here:  https://github.com/Heliflight3D/HeliFlight/wiki/How-to-Build-Heliflight-3D
 
 ## BlackBox Log Viewer
 Heliflight uses a custom fork of the Betaflight Blackbox Log Viewer.  The Readme file in that repo tells you how to get it running.  Note that some "unnecessary" features like Video overlay and CSV log export won't work without other dependencies being installed, or a full Yarn build:
