@@ -1,6 +1,6 @@
 The Frequency Sensor is a feature for acquiring the motor RPM. Typically it is used when the ESC does not support bidirectional Dshot telemetry, and thus can't provide the RPM information directly. Only BLHeli_32 and some BLHeli_S ESCs support Dshot telemetry, so this feature is needed with a wide range of traditional ESCs.
 
-The RPM signal is used by the governor and the RPM-filter features. If these features are not needed, then there is no need for the frequency sensor either.
+The RPM signal is used by the governor and the RPM-filter. If these features are not needed, then there is no need for the frequency sensor either.
 
 The electrical frequency signal is provided by some ESCs (Hobbywing with the "yellow" wire). Or it can come from an RPM sensor, which is converting the motor three-phase voltages into a frequency signal (usually Hobbywing RPM sensor).
 
