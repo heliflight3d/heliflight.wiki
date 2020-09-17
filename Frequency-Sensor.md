@@ -2,7 +2,11 @@ The Frequency Sensor is a feature for acquiring the motor RPM. Typically it is u
 
 The RPM signal is used by the governor and the RPM-filter. If these features are not needed, then there is no need for the frequency sensor either.
 
-The electrical frequency signal is provided by some ESCs (Hobbywing with the "yellow" wire). Or it can come from an RPM sensor, which is converting the motor three-phase voltages into a frequency signal (usually Hobbywing RPM sensor).
+An electrical frequency signal is provided by some ESCs, e.g. Hobbywing with the "yellow" wire. Or it can come from an RPM sensor, which is converting the motor three-phase voltages into a frequency signal - e.g. Hobbywing RPM sensor. Please refer to your ESC's or sensor's manuals how to connect them correctly.
+
+Up to two frequency sensors are supported. The numbering _must_ match the motor numbering.
+
+If both Freq Sensor and D-shot RPM signals are available, the Freq Sensor has precedence.
 
 
 ## Configuration
@@ -21,3 +25,4 @@ We also know that the timer function is called AF3 on pin A03. Knowing this requ
 Then the frequency sensor can be turned ON with the feature flag: `feature FREQ_SENSOR`
 
 Help is available in HF3D discord chat: [HF3D chatroom](https://discord.gg/Yb64cu)
+
