@@ -9,3 +9,4 @@
 * [**Rescue Mode**](https://github.com/Heliflight3D/HeliFlight/wiki/Rescue-Mode)
 * [**Elevator Filter**](https://github.com/Heliflight3D/HeliFlight/wiki/Elevator-Filter)
 * [**RPM-Filter**](https://github.com/Heliflight3D/HeliFlight/wiki/RPM-Filter)
+* [**RPM Sensor**](https://github.com/Heliflight3D/HeliFlight/wiki/Frequency-Sensor)
