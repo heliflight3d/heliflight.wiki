@@ -49,7 +49,7 @@ There is a [Google Spreadsheet](https://docs.google.com/spreadsheets/d/1tSVfp_U6
 
 ### Minor vibrations
 
-A well build heli would usually have very minor vibrations. It should be enough to filter out the main rotor fundamental and its three harmonics, the tail motor fundamental and first harmonic, and the brushless motor fundamental(s).
+A well build heli would usually have very minor vibrations. It should be enough to filter out the main rotor fundamental and its three harmonics, the tail motor fundamental and the second harmonic, and the brushless motor fundamental frequency(ies).
 
 Using the Trex-450 example above, the config would look like this:
 
