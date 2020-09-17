@@ -1,5 +1,7 @@
 # Mixers in Heliflight
 
+## This page applies _only_ to HeliFlight3D version 4.1.x
+
 There are two different Mixers in Heliflight, and one setting that drives changes in both of those mixers.  The two mixers used by Heliflight are the Motor mixer (mmix) and the Servo mixer (smix).
 
 The top-level mixer setting is just called "mixer", and this setting sets up the motor and servo mixer assignments.  Currently Heliflight uses the "CUSTOMAIRPLANE" mixer setting that allows us to use custom motor and servo mixing rules.  To set this mixer type, use the command `mixer CUSTOMAIRPLANE` in the Configurator Command Line Interface (CLI).
