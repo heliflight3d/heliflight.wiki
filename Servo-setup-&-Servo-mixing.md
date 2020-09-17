@@ -1,6 +1,9 @@
 # Servo setup & Servo mixing
 
+## This page applies _only_ to HeliFlight3D version 4.1.x
+
 ### NOTES:
+
 * It is important that you setup the initial servo min/max/center parameters before connecting your servos to Heliflight and powering them on, as improper output commands for an extended period of time could cause some servos to be damaged.
 * Rebooting the flight controller via USB can lead to some pins being left with unknown output states.  If the servos are powered up while rebooting the flight controller via USB, sometimes this can result in the servos being driven to their maximum or minimum positions and binding there.  If you know why this happens and have an idea to fix it, then please submit a Pull Request with the fix!  Try to avoid this if possible by removing power from the servo bus while rebooting the flight controller via USB.  In general it is also a bad idea to have the ESC powered up while in the Command Line Interface, as certain CLI commands can send PWM outputs to the ESC as well.  At least disconnect two motor wires or remove the blades if you must change or test something in the CLI with the ESC powered up.
 
