@@ -1,6 +1,8 @@
 # Servo setup & Servo mixing
 
-## This page applies _only_ to HeliFlight3D version 4.1.x
+***
+**This page applies to HeliFlight3D version 4.1.x _only_**
+***
 
 ### NOTES:
 
