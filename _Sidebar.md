@@ -3,7 +3,7 @@
 * [**Home**](https://github.com/Heliflight3D/HeliFlight/wiki)
 * [**How to Build/Compile Heliflight**](https://github.com/Heliflight3D/HeliFlight/wiki/How-to-Build-Heliflight-3D)
 * [**Resource Assignment for Flight Controller Boards**](https://github.com/Heliflight3D/HeliFlight/wiki/Resource-Assignment-for-Flight-Controller-Boards)
-* [**Mixers in Heliflight**](https://github.com/Heliflight3D/HeliFlight/wiki/Mixers-in-Heliflight)
+* [**Mixers in Heliflight 4.1.x**](https://github.com/heliflight3d/heliflight/wiki/Mixers-in-Heliflight-4.1.x)
 * [**Servo Setup & Servo Mixing**](https://github.com/Heliflight3D/HeliFlight/wiki/Servo-setup-&-Servo-mixing)
 * [**PID Controller Tuning & Flight Settings**](https://github.com/Heliflight3D/HeliFlight/wiki/PID-Controller-Tuning-&-Flight-Settings)
 * [**Rescue Mode**](https://github.com/Heliflight3D/HeliFlight/wiki/Rescue-Mode)
