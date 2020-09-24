@@ -1,5 +1,3 @@
-# Mixers in Heliflight
-
 ***
 **This page applies to HeliFlight3D version 4.1.x _only_**
 ***
