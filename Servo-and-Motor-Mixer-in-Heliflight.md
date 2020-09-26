@@ -1,14 +1,8 @@
-Heliflight's mixer combines various inputs to drive the motor(s) and servos on your helicopter.  It can be called by typing "mixer" in the Configurator's Command Line Interface (CLI).
-
-Custom mixer rules allow us to drive our servos and motors from the various inputs using scaling factors we choose during setup.  The inputs to the mixer can be direct radio control (RC) commands, or stabilized inputs from our PID controller.  Those inputs will then be scaled and directed to various outputs like motors and servos.  We will discuss the mixer motor outputs first, and then the mixer servo outputs.
-
-It is important to note that each mixer rule has a rule number associated with it, and that there are a maximum of 32 rules allowed.  The mixer rules are evaluated in numerical order, but since the basic mixer rules we use just add values together the order of the rules is not really important.  In this case, the rule number is just there so you can remove or overwrite an existing rule by referencing it with it's rule number.
-
 ### Motor output resources
 
 The motor outputs for Heliflight are defined using the `resource MOTOR <motor #> <pin>` command.  This tells Heliflight which  motors are assigned to which pins on the STM32 microcontroller.  Each motor output pin must have a timer channel associated with it.  Please see the Wiki page on [**Resource Assignments**](https://github.com/Heliflight3D/HeliFlight/wiki/Resource-Assignment-for-Flight-Controller-Boards) for more guidance on assigning motor pins and timers.
 
-Motor output resources are assigned using numbers starting with 1.  "MOTOR 1" should be setup as the main motor, and "MOTOR 2" setup as the tail motor (for motor-driven tail helicopters).  
+Motor output resources are assigned using numbers starting with 1.  Typically, "MOTOR 1" is setup to be the main motor, and "MOTOR 2" is setup to be the tail motor (for motor-driven tail helicopters).  
 
 ### Motor mixing
 
@@ -21,15 +15,56 @@ First, Heliflight's governor will check the `gov_max_headspeed` setting to see i
 
 Second, Heliflight will check the `spoolup_time` setting to see if it needs to slowly ramp up the throttle until the main motor is at full speed.  If spoolup_time is zero, then the throttle signal will be directly passed through to the ESC without any change.  This can work well for ESCs with an internal governor mode that includes a soft spool-up.  If spoolup_time setting is greater than zero, the throttle signal will be slowly ramped up from zero to the Throttle RC command value over the course of spoolup_time seconds.  This works well for ESCs running in Airplane mode or Helicopter external governor mode.
 
-The motor mixer will use other settings depending on the ESC protocol chosen by the user.  Standard PWM protocol uses `min_command` and `max_command` values to determine what the output PWM value will be.  The `min_throttle` command is not used for the main motor in Helflight for safety reasons.  The `min_command` value will always be the lowest output value for the main motor.  The DSHOT protocol uses the `dshot_idle_value` setting to set the minimum motor command while armed, but this is only applied to the tail motor so that it won't stop during flight.  Again, for safety reasons the main motor will always use the absolute minimum value which corresponds with fully off.
+The motor mixer will use other settings depending on the ESC protocol chosen by the user.  Standard PWM protocol uses `min_command` and `max_command` values to determine what the output PWM value will be.  The `min_throttle` command is not used for the main motor in Helflight for safety reasons.  The `min_command` value will always be the lowest output value for the main motor.  The DSHOT protocol uses the `dshot_idle_value` setting to set the minimum motor command while armed, but only for the tail motor.  Again, for safety reasons the main motor will always use the absolute minimum value which corresponds with fully off.
 
 If you need to calibrate the throttle endpoints for your ESC that uses standard PWM control, you can connect to the flight controller via a USB cable and then enter the Motor tab in Configurator.  Enable the motor outputs with the switch and then set the motor 1 slider to whatever position is required by the ESC when it starts up.  Now apply battery power to the ESC (with the blades and/or motor wires disconnected!) and then use the motor 1 slider to change the throttle output to the ESC as required by the ESC manufacturer's process to calibrate the throttle endpoints.  You should only do this AFTER you have set the `min_command` and `max_command` values to your desired setting.
 
-### Servo Mixing
+# Main motor governor
 
-To see detailed information on setting up the mixer rules for servos, please see the [**Servo Setup & Servo Mixing**](https://github.com/Heliflight3D/HeliFlight/wiki/Servo-setup-&-Servo-mixing) wiki page.
+Heliflight can drive the main motor ESC in a variety of ways.  Heliflight includes an internal governor mode to regulate headspeed, as well as a throttle pass-through mode for driving an ESC with an external governor or when using radio throttle curves.
 
-### More Info
+Heliflight's internal governor includes an autorotation bailout feature, as well as support for assisting the tail motor on helicopters with a motor-driven tail.  The internal governor requires a high-speed RPM source, which could be from DSHOT bi-directional RPM telemetry, an ESC RPM wire, or a cheap Hobbywing brushless motor RPM sensor.  
 
-While the mixing in Heliflight is based on Baseflight/Cleanflight, the mixer has been significantly reworked and simplified.  The confusing servo ordering and mixer profiles from Betaflight have been completely scrapped, and now only a single custom mixer is used for both servo and motor outputs.  The servo and motor control code implemented in Baseflight and Cleanflight was intended to be used for all sorts of flying contraptions, including multicopters, helicopters, and airplanes with a variety of different configurations.  While the simplification of this code in Heliflight 4.2 has made things more straightforward, there is still quite a lot of flexibility in the servo and motor mixing which means that the setup can still be confusing for new users until we have a simplified GUI front-end in place.  Referencing old Betaflight mmix/smix documentation and videos will add more confusion than it solves, so please do not bother.
+Note that the mixer input should always be set to "G1" even if pass-through throttle mode is desired.
 
+### Internal governor mode
+
+The internal governor is enabled by setting the gov_max_headspeed setting to the maximum RPM that you wish to govern to.  It is suggested to use a calculator such as Mel's headspeed calculator to get a realistic idea of the maximum RPM that you should target for your setup.  The example setting below would set 2200 rpm as the maximum headspeed.
+
+`set gov_max_headspeed = 2200`
+
+The throttle signal from your radio will now set the desired RPM.  If you set the output of your radio to 70%, you will get 70% of the maximum headspeed setting.  Heliflight will govern from 20% to 100% of the maximum headspeed setting.  Below 20% is considered the autorotation range, and Heliflight will not spool up until throttle is increased above 20%.  Once the governor is spooled up, a setting between 1% and 20% will allow for autorotation with a rapid bailout if the throttle is then increased above 20%.  If you land the helicopter in this mode, please set the throttle to zero and/or disarm before re-engaging a throttle output above 20% or you risk folding the blades of the helicopter back.
+
+You will need to setup the gear ratio of your heli so that the governor can interpret the RPM signal appropriately.  Set the `gov_gear_ratio` to 1000x the main gear ratio of your heli.  For example, a gear ratio of 10.9:1 would be a setting of:
+
+`set gov_gear_ratio = 10900`
+
+You will want to enable Heliflight's soft spoolup by setting the gov_spoolup_time setting to the number of seconds that you desire the throttle to ramp up over.  No matter the spoolup time setting, the governor will allow for a 5 second loss of throttle signal (0 throttle) before it requires a soft spool-up again.
+
+`set gov_spoolup_time = 6`
+
+Other internal governor settings:
+
+	gov_p_gain
+	gov_i_gain
+	gov_cyclic_ff_gain
+	gov_collective_ff_gain
+	gov_collective_ff_impulse_gain
+	gov_tailmotor_assist_gain
+		Only used for motor-driven tail helis
+
+### Throttle Pass-through mode
+
+Pass-through throttle mode is enabled by disabling the internal governor in Heliflight.  You do this by setting the gov_max_headspeed setting = 0.  
+
+`set gov_max_headspeed = 0`
+
+If your ESC does not include a soft spool-up feature, then you will want to enable Heliflight's soft spoolup by setting the gov_spoolup_time setting to the number of seconds that you desire the throttle to ramp up over.
+
+`set gov_spoolup_time = 6`
+
+If you have set a soft-start spool-up time, the governor will allow a 5 second loss of throttle signal (0 throttle) before it requires a soft spool-up again.
+
+While the throttle pass-through mode does not use an RPM signal to operate, it is highly enouraged to provide an RPM input to Heliflight so that it can be used for RPM-based vibration filtering.  Please also set the `gov_gear_ratio` setting appropriately.  The setting should be 1000x the main gear ratio of your heli.
+
+That is all it takes to get your throttle pass-through setup properly in Heliflight.
