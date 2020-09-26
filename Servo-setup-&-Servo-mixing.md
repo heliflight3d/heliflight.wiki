@@ -1,5 +1,3 @@
-# Servo setup & Servo mixing
-
 ### Background
 
 Heliflight uses an internal mixer to combine various inputs to drive the motor(s) and servos on your helicopter.  It can be called by typing "mixer" in the Configurator's Command Line Interface (CLI).
@@ -12,7 +10,7 @@ The code that drives the servos occurs in two parts.  The first part of the code
 
 For typical Heliflight use, the servo outputs start with "1" and go up to "4", with the outputs typically being elevator, left aileron, right aileron, and tail.  The mixer can be configured to output any set of inputs to any servo number, but for easier analysis of blackbox logs it is recommended to retain the servo numbering described above:   1=Elevator, 2=Left Aileron, 3=Right Aileron, 4=Tail (if a tail servo is used)
 
-### NOTES:
+### IMPORTANT NOTES:
 * It is important that you setup the initial servo min/max/center parameters before connecting your servos to Heliflight and powering them on, as improper output commands for an extended period of time could cause some servos to be damaged.
 * Rebooting the flight controller via USB can lead to some pins being left with unknown output states.  If the servos are powered up while rebooting the flight controller via USB, sometimes this can result in the servos being driven to their maximum or minimum positions and binding there.  If you know why this happens and have an idea to fix it, then please submit a Pull Request with the fix!  Try to avoid this if possible by removing power from the servo bus while rebooting the flight controller via USB.  In general it is also a bad idea to have the ESC powered up while in the Command Line Interface, as certain CLI commands can send PWM outputs to the ESC as well.  At least disconnect two motor wires or remove the blades if you must change or test something in the CLI with the ESC powered up.
 
@@ -67,9 +65,9 @@ Save your work in the CLI using the "save" command.
 
 ### CCPM mixing (servo mixing)
 
-The main process flow for Heliflight is actually pretty simple.  The "rc" or "radio control" tasks take the roll, pitch, yaw commands from the receiver and then pass them on to the PID controller task.  The PID controller task then compares these RC commands (called the setpoint rate) to the movement sensed by the gyro (called the gyro rate) on the roll, pitch, and yaw axis.  The difference between the setpoint rate and the gyro rate becomes the "error rate" that the PID controller uses to calculate the amount of correction needed on the roll, pitch, and yaw axis.  The calculated correction is then assigned as the "inputs" to the mixer for the roll, pitch, and yaw inputs.  The Collective input to the mixer comes directly from the RC (radio control) code.
+The main process flow for Heliflight is actually pretty simple.  The "rc" or "radio control" tasks take the roll, pitch, yaw values from the receiver, convert them into a setpoint value using the RC Rate settings, and then pass those setpoints on to the PID controller task.  The PID controller task then compares these RC setpoint rates to the movement sensed by the gyro (called the gyro rate) on the roll, pitch, and yaw axis.  The difference between the setpoint rate and the gyro rate becomes the "error rate" that the PID controller uses to calculate the amount of correction needed on the roll, pitch, and yaw axis.  The calculated correction is then assigned as the "inputs" to the mixer for the roll, pitch, and yaw inputs.  The Collective input to the mixer comes directly from the RC (radio control) code.
 
-The task of the `mixer` is then to take these inputs from the PID controller and convert them into the actual servo outputs.  This process is called Cyclic-Collective Pitch Mixing (CCPM).  The servo layout / servo arrangement around the swashplate results in a geometry that corresponds to different percentage of input that needs to be assigned to each servo from each input channel.  In Heliflight these mixing ratios are called "rates".  Each mixer command takes the input from a single input channel and assigns a percentage of that input to a single servo based on the "rate" assigned in that command.  The "rate" can be a positive or negative number that is normally set between -1000 and +1000.  The rate value is effectively a percentage of the input that gets mixed into the output servo.
+The task of the `mixer` is then to take these inputs from the PID controller and convert them into the actual servo outputs.  This process is called Cyclic-Collective Pitch Mixing (CCPM).  The servo layout / servo arrangement around the swashplate results in a geometry that corresponds to different percentage of input that needs to be assigned to each servo from each input channel.  In Heliflight these mixing ratios are called "rates".  Each mixer rule takes the input from a single input channel and assigns a percentage of that input to a single servo based on the "rate" assigned in that rule.  The "rate" can be a positive or negative number that is normally set between -1000 and +1000.  The rate value is effectively a percentage of the input that gets mixed into the output servo.
 
 During each internal loop of the flight controller the mixer evaluates each of the mixing commands in sequence, calculates the servo outputs for each command, and then sums up the outputs for each servo at the end.  This summed output value for each servo is then added (or subtracted if the rate is negative) to the center position of that servo and sent to the servo output.
 
@@ -77,9 +75,9 @@ As an example of mixer settings, for a 120-degree servo arrangement you will hav
 
 The mixer rule parameters for Heliflight are:  `mixer rule <rule #> <action> <source> <destination> <offset> <rate> <min> <max>`
 
-Mixer rule actions can be any of the following:  set to a fixed value (set), add to any other rules (add), or multiply the result (mul).
+Mixer rule actions can be any of the following:  set to a fixed value (set), add to any other rules (add), or multiply the result (mul).  Note that when using actions other than "add" the order of operations (rule numbers) may impact the final output for that particular mixer input and output pair.
 
-Mixer rule input sources are referred to by short names such as G1, SR, CR, etc.  The stabilized inputs are from the PID controller, while the RCCMD inputs are straight from the radio control code.  Valid input sources are:  
+Mixer rule input sources are referred to by short names such as G1, SR, CR, etc.  The stabilized inputs are from the PID controller, while the RCCMD inputs are raw radio control values (scaled to +/- 1000 from the original +/- 500uS) straight from the receiver.  Valid input sources for a mixer rule are:  
 * `    [MIXER_IN_GOVERNOR_MAIN]         = "G1"`
 * `    [MIXER_IN_GOVERNOR_TAIL]         = "G2"`
 * `    [MIXER_IN_STABILIZED_ROLL]       = "SR"`
@@ -113,10 +111,9 @@ Typical mixer settings for 120-degree CCPM and a servo-controlled variable pitch
 * `mixer rule 8 set  SY  S4  0   750  -1000  1000`
 * `mixer rule 9 set  G1  M1  0  1000      0  1000`
 
- You will need to "`save`" any changed smix settings in the CLI before they are used by Heliflight.  Do this before continuing setup any further!
+ You will need to `save` any changed smix settings in the CLI before they are used by Heliflight.  Do this before continuing setup any further!
 
 NOTES:
-* The input to the mixer is assumed to be on a "microsecond" of PWM output basis from the PID controller.  The scaling and calculations performed in the PID controller are limited to an output of +/- 500us with the pidsum_limit = 500 setting.  The value output from the PID controller then gets scaled down to +/- 1.0 range by dividing by 500.  The final value doesn't matter much so long as the maximum output from the PID controller is enough to drive the servos to the cyclic limits that we define later on.  If you are having problems reaching your maximum desired cyclic limits then you probably have your mixer rates set too low.
 * Heliflight currently includes a "swash ring" calculation by default.  This calculation limits the maximum combined deflection for the roll and pitch axes to the total pidsum_limit.  It does this by scaling down the inputs from the PID controller on each axis until the sum of their squares equals the pidsum_limit.  There is no swash ring applied to the input RC commands.
 
 ### Setting correct servo directions
