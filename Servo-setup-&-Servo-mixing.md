@@ -115,6 +115,7 @@ Typical mixer settings for 120-degree CCPM and a servo-controlled variable pitch
 
 NOTES:
 * Heliflight currently includes a "swash ring" calculation by default.  This calculation limits the maximum combined deflection for the roll and pitch axes to the total pidsum_limit.  It does this by scaling down the inputs from the PID controller on each axis until the sum of their squares equals the pidsum_limit.  There is no swash ring applied to the input RC commands.
+* Mixing in Heliflight has changed substantially from Betaflight.  The old Betaflight documentation will just make things more confusing, so please do not reference it (or any other old videos/explanations on how to setup mixing on Betaflight).
 
 ### Setting correct servo directions
 
