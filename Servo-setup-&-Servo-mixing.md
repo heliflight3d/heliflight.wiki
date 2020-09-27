@@ -107,7 +107,11 @@ Mixer notes:
 
 ### Installing the servo arms and setting the center trim
 
-As with any helicopter head setup, it is best if each cyclic servo arm is installed properly.  Since nearly all newer helicopters have vertically mounted servos, this means that the servo arm should sit at 90 degrees to the servo case with the servo centered.  In order to force the servos to remain stationary you will need to override the servo mixer inputs that are driven by the outputs from the PID controller and Collective RC command.  Heliflight has a CLI command to facilitate this process.  Simply type this into the CLI:  `mixer override all 0`.  The "0" value tells the mixer to set the override values to "0".  This will be set our servos to the "center" or neutral value.  The servos will now be forced to sit at their center position.  Now install the arm as close to 90 degrees as possible.
+As with any helicopter head setup, it is best if each cyclic servo arm is installed properly.  Since nearly all newer helicopters have vertically mounted servos, this means that the servo arm should sit at 90 degrees to the servo case with the servo centered.  In order to force the servos to remain stationary you will need to override the servo mixer inputs that are driven by the outputs from the PID controller and Collective RC command.  Heliflight has a CLI command to facilitate this process.  Simply type this into the CLI:  
+
+`mixer override all 0`
+
+The "0" value tells the mixer to set the override values to "0".  This will be set force our servos to their "center" or neutral setting value.  Now install the arm as close to 90 degrees as possible.
 
 Next you can tweak the center position of the servo to make the arm sit at 90-degrees to the servo case using the `servo trim <servo #> <value>`.  Trim values can be positive or negative.  Adjust the trim value until you achieve the desired arm position.  A "perfect" servo setup will be off by no more than one half of a spline on the servo arm (generally around 7.5 degrees of arm rotation), resulting in a servo trim value of no more than +/- 50 or so.  If the helicopter has much more collective+cyclic pitch available than you desire to use, then using higher trim values are not a problem.
 
