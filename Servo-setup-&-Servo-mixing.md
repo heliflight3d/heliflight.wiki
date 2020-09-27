@@ -28,13 +28,13 @@ Servo update frequency is set with the `servo_pwm_rate` command.  At this time a
 
 `set servo_pwm_rate = 333`
 
-### Servo output limits
+### Initial servo output limits
 
 Servo output min/max limits and center position are set with the "servo" CLI command.  
 
-The syntax of the servo command is:  `servo <servo #> <min us> <max us> <center us> <rate> <lpf frequency> <center trim>`
+The syntax of the servo command is:  `servo <servo #> <min us> <max us> <center us> <rate> <lpf frequency> <center trim us>`
 
-Rate is initially set to 1000 and the next to last parameter (low pass filter frequency) is always 0.  The low-pass filter can be used to slow down the servo outputs for twitchy mixer inputs, but it is not a recommended configuration.  The servo rate setting is divided by two and then multiplied by the output of our mixer (which is in the range of +/- 1.0).  This multiplication means that we can use negative rates (rate of -1000) to reverse the servo output for a given mixer output.
+Rate is initially set to 1000 and the next to last parameter (low pass filter frequency) is always 0.  The low-pass filter can be used to slow down the servo outputs for twitchy mixer inputs, but it is not a recommended configuration.  In the Heliflight code the servo rate setting is divided by two and then multiplied by the output of our mixer (which is in the range of +/- 1.0) to calculate the desired servo output in microseconds.  This rate multiplication means that later on we can use negative rates (-1000 for example) to reverse a servo's rotation for a given mixer output.
 
 Example servo settings for 1520us center cyclic servos and 760us center tail servo:
 * `# servo`
@@ -43,25 +43,9 @@ Example servo settings for 1520us center cyclic servos and 760us center tail ser
 * `servo 3 1020 2020 1520 1000 0 0`
 * `servo 4 560 960 760 1000 0 0`
 
-Initially you should set the servo outputs limits to the maximum range of your servos (center +/- 500uS), similar to how they are set above.  Now we can adjust the servo output limits to prevent binding.  To do this we will use the "mixer override" and "servo override" CLI commands to find the maximum limits before binding occurs.
+Make the necessary modifications to these servo commands as appropriate for your cyclic and tail servos, and then enter them into the Configurator's Command Line Interface (CLI).
 
-In order to set the servo limits you will need to override the servo mixer inputs that are driven by the outputs from the PID controller and Collective RC command.  Heliflight has a CLI command to facilitate this process.  Simply type this into the CLI:  `mixer override all 0`.  The "0" value tells the mixer to set the override values to "0".  This will be set our servos to the "center" or neutral value.
-
-Now you can adjust the position of each servo using the "servo override" CLI command.  Type `servo status` to see the current position of each servo.  Then type `servo override <servo #> <value>` to move the servo to a new position.  The value is the raw microsecond output value that the servo output will be set to.  First adjust this value up from 1520 until the servo just begins to bind (usually around 2020), and then back it off just a bit.  You can rapidly change this value by first setting it in the CLI and then using the up-arrow key on your keyboard to bring the previous command back up.  Simply backspace 2-3 times and then type in the new setting you want until you find the proper setting.  Note that the `servo override` command will not drive a servo past the output limit configured with the `servo` command discussed above.  That is why you need to be sure that the output limits are initially set to the manufacturer's specified limits for your servos before you begin finding the min/max values appropriate for your particular helicopter.
-
-Once you have found the maximum override value without binding for this servo, note that value.  Then do the same, adjusting down from 1520 until you find the lower limit (usually around 1020).  Now that you have found the max and min limits without binding, use the `servo` command discussed earlier to permanently set the min and max values for each servo output (originally 1020 and 2020). 
-
-This is also a good time to find the center position of the tail servo.  Zero pitch is a fine setting for the tail servo center position.  It is also okay to have a little bit of pitch so long as it is in the direction that offsets the torque of the main motor.  Otherwise the tail may hunt a bit during spool-up until the integral term can find the right amount of offset.
-
-After finding the minimum and maximum servo limits, your new servo settings might be something like:
-* `servo 1 1020 2020 1520 1000 0 0`
-* `servo 2 1070 1870 1520 1000 0 0`
-* `servo 3 1170 1970 1520 1000 0 0`
-* `servo 4 610 855 732 1000 0 0`
-
-Use `servo override all off` when you are finished in order to allow the servos to go back to their center position.
-
-Save your work in the CLI using the "save" command.
+Initially you should set the servo outputs limits to the maximum range of your servos (center +/- 500uS), similar to how they are set above.  Later when the helicopter is nearing final setup we can adjust the servo output limits to prevent binding.  
 
 ### CCPM mixing (servo mixing)
 
@@ -123,9 +107,9 @@ Mixer notes:
 
 ### Installing the servo arms and setting the center trim
 
-As with any helicopter head setup, it is best if each cyclic servo arm is installed properly.  Since nearly all newer helicopters have vertically mounted servos, this means that the servo arm should sit at 90 degrees to the servo case with the servo centered.  Use the `mixer override all 0` command to force the servos to sit at their center position.  It is also worth checking the output of `servo` to ensure that the center value is set appropriately for your servo (usually 1500 or 1520us) and that there is no trim applied (the last value for each servo should be 0).  Install the arm as close to 90 degrees as possible.
+As with any helicopter head setup, it is best if each cyclic servo arm is installed properly.  Since nearly all newer helicopters have vertically mounted servos, this means that the servo arm should sit at 90 degrees to the servo case with the servo centered.  In order to force the servos to remain stationary you will need to override the servo mixer inputs that are driven by the outputs from the PID controller and Collective RC command.  Heliflight has a CLI command to facilitate this process.  Simply type this into the CLI:  `mixer override all 0`.  The "0" value tells the mixer to set the override values to "0".  This will be set our servos to the "center" or neutral value.  The servos will now be forced to sit at their center position.  Now install the arm as close to 90 degrees as possible.
 
-Now you can tweak the center position of the servo to make the arm sit at 90-degrees to the servo case using the `servo trim <servo #> <value>`.  Trim values can be positive or negative.  Adjust the trim value until you achieve the desired arm position.  A "perfect" servo setup will be off by no more than one half of a spline on the servo arm (generally around 7.5 degrees of arm rotation), resulting in a servo trim value of no more than +/- 50 or so.  If the helicopter has much more collective+cyclic pitch available than you desire to use, then using higher trim values are not a problem.
+Next you can tweak the center position of the servo to make the arm sit at 90-degrees to the servo case using the `servo trim <servo #> <value>`.  Trim values can be positive or negative.  Adjust the trim value until you achieve the desired arm position.  A "perfect" servo setup will be off by no more than one half of a spline on the servo arm (generally around 7.5 degrees of arm rotation), resulting in a servo trim value of no more than +/- 50 or so.  If the helicopter has much more collective+cyclic pitch available than you desire to use, then using higher trim values are not a problem.
 
 `save` your work when you are done.
 
@@ -158,6 +142,46 @@ Use the command `servo trim <servo #> <trim value>` to adjust the center trim of
 Reference P.I.Engineer's video again to see how to check the swashplate zero collective pitch position.  Adjust the swashplate to blade grip arm linkage length for each blade grip to set zero pitch on each blade grip.  Fine adjustments up/down can be done in software by using `servo trim cyclic <offset>` where offset can be positive or negative.  This will add or subtract trim to all three of the cyclic servos at the same time.  Note that this will not work for a 4 servo swash at this time - you would need to add or subtract the trim to each servo using the `servo` command.
 
 `save` your configuration before you proceed further.
+
+### Setting servo travel limits
+
+Now that we have the linkages all setup properly, we should adjust each servo to it's minimum and maximum positions before binding occurs.  Binding can be due to any number of reasons, and it is best if we prevent this from occurring by limiting the maximum possible servo travel.  To do this we will use the "mixer override" and "servo override" CLI commands to find the maximum limits before binding occurs.
+
+In order to set the servo limits you will need to override the servo mixer inputs that are driven by the outputs from the PID controller and Collective RC command.  Heliflight has a CLI command to facilitate this process.  Simply type this into the CLI:  `mixer override all 0`.  The "0" value tells the mixer to set the override values to "0".  This will be set our servos to the "center" or neutral value.
+
+Now you can adjust the position of each servo using the "servo override" CLI command.  Type `servo status` to see the current position of each servo.  Then type `servo override <servo #> <value>` to move the servo to a new position.  The value is the raw microsecond output value that the servo output will be set to.  First adjust this value up from 1520 until the servo just begins to bind (usually around 2020), and then back it off just a bit.  If you reach the original maximum values with binding, then you don't need to adjust the min or max limit for this servo.
+
+You can rapidly change the servo override value by first setting it in the CLI and then using the up-arrow key on your keyboard to bring the previous command back up.  Simply backspace 2-3 times and then type in the new setting you want, hit enter, and repeat until you find the position that begins to bind.  Note that the `servo override` command will not drive a servo past the output limit configured with the `servo` command discussed above.  That is why you need to be sure that the output limits are initially set to the manufacturer's specified limits for your servos before you begin finding the min/max values appropriate for your particular helicopter.
+
+Once you have found the maximum override value without binding for this servo, note that value.  Then do the same, adjusting down from 1520 until you find the lower limit (usually around 1020).  Now that you have found the max and min limits without binding, use the `servo` command discussed earlier to permanently set the min and max values for each servo output. 
+
+After finding the minimum and maximum servo limits, your new servo settings might be something like:
+* `servo 1 1020 2020 1520 1000 0 0`
+* `servo 2 1070 1870 1520 1000 0 0`
+* `servo 3 1170 1970 1520 1000 0 0`
+* `servo 4 610 855 750 1000 0 0`
+
+Use `servo override all off` when you are finished in order to allow the servos to go back to their center position.
+
+Save your work in the CLI using the "save" command.
+
+To do this we will use the "mixer override" and "servo override" CLI commands to find the maximum limits before binding occurs.  First, override the mixer with `mixer override all 0`
+
+Now you can adjust the position of each servo using the "servo override" CLI command.  Type `servo status` to see the current position of each servo.  Then type `servo override <servo #> <value>` to move the servo to a new position.  The value is the raw microsecond output value that the servo output will be set to.  First adjust this value up from 1520 until the servo just begins to bind (usually around 2020), and then back it off just a bit.  You can rapidly change this value by first setting it in the CLI and then using the up-arrow key on your keyboard to bring the previous command back up.  Simply backspace 2-3 times and then type in the new setting you want until you find the proper setting.  Note that the `servo override` command will not drive a servo past the output limit configured with the `servo` command discussed above.  That is why you need to be sure that the output limits are initially set to the manufacturer's specified limits for your servos before you begin finding the min/max values appropriate for your particular helicopter.
+
+Once you have found the maximum override value without binding for this servo, note that value.  Then do the same, adjusting down from 1520 until you find the lower limit (usually around 1020).  Now that you have found the max and min limits without binding, use the `servo` command discussed earlier to permanently set the min and max values for each servo output (originally 1020 and 2020). 
+
+This is also a good time to find the center position of the tail servo.  Zero pitch is a fine setting for the tail servo center position.  It is also okay to have a little bit of pitch so long as it is in the direction that offsets the torque of the main motor.  Otherwise the tail may hunt a bit during spool-up until the integral term can find the right amount of offset.
+
+After finding the minimum and maximum servo limits, your new servo settings might be something like:
+* `servo 1 1020 2020 1520 1000 0 0`
+* `servo 2 1070 1870 1520 1000 0 0`
+* `servo 3 1170 1970 1520 1000 0 0`
+* `servo 4 610 855 732 1000 0 0`
+
+Use `servo override all off` when you are finished in order to allow the servos to go back to their center position.
+
+Save your work in the CLI using the "save" command.
 
 ### Setting cyclic pitch reference
 
@@ -201,6 +225,9 @@ You can adjust the pidsum_limit setting later and it will have no impact on the 
 
 *** TO BE DONE ***
 
-### Tail servo mixer scaling
+### Tail servo setup & mixer scaling
+
+Next you need to set the center position of the tail servo.  Zero pitch is a fine setting for the tail servo center position.  It is also okay to have a little bit of base pitch so long as it is in the direction that offsets the torque of the main motor.  Otherwise the tail may hunt a bit during spool-up until the integral term can find the right amount of offset.
+
 
 *** TO BE DONE ***
