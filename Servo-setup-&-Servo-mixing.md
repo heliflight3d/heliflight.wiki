@@ -113,15 +113,23 @@ Typical mixer settings for 120-degree CCPM and a servo-controlled variable pitch
 
  You will need to `save` any changed smix settings in the CLI before they are used by Heliflight.  Do this before continuing setup any further!
 
-NOTES:
+Mixer notes:
 * Heliflight currently includes a "swash ring" calculation by default.  This calculation limits the maximum combined deflection for the roll and pitch axes to the total pidsum_limit.  It does this by scaling down the inputs from the PID controller on each axis until the sum of their squares equals the pidsum_limit.  There is no swash ring applied to the input RC commands.
 * Mixing in Heliflight has changed substantially from Betaflight.  The old Betaflight documentation will just make things more confusing, so please do not reference it (or any other old videos/explanations on how to setup mixing on Betaflight).
 
-### Setting correct servo directions
-
-NOTE:
+### WARNING BEFORE CONTINUING:
 * Before attempting to go any further with the servo setup you will need to ensure that your receiver is setup correctly.  Please search and follow tutorials on how to properly setup your receiver in Betaflight.  You must ensure that the limits (1000-2000) are setup correctly and that stick movements on the transmitter reflect properly on the 3D model displayed on the Receiver tab of Configurator.  If your stick movements do not rotate the craft correctly, then do not proceed until you have fixed this!  Finally, you must ensure that moving the collective stick up INCREASES the RC command value shown on the screen for channel AUX1/Collective.  Reverse the collective channel on your transmitter if necessary to ensure that the AUX1/Collective channel operates properly.  If your transmitter’s collective stick controls AUX2 instead of AUX1, then the channel mapping in Heliflight can be changed in the Receiver tab of Configurator for JR/Spektrum/etc. 
 * It is also imperative that you have verified the gyro orientation/rotation settings are correct by observing the model in the main Configurator screen as you rotate the flight controller board (or helicopter if the flight controller is already mounted).  The 3D model on the screen MUST rotate exactly as the board is rotating in real life, otherwise the stabilization and rescue functionality will crash the helicopter instead of keeping it stabilized.  If you have not yet mounted the FC board in the helicopter, make sure you test this in the same orientation that you intend to mount it in!
+
+### Installing the servo arms and setting the center trim
+
+As with any helicopter head setup, it is best if each cyclic servo arm is installed properly.  Since nearly all newer helicopters have vertically mounted servos, this means that the servo arm should sit at 90 degrees to the servo case with the servo centered.  Use the `mixer override all 0` command to force the servos to sit at their center position.  It is also worth checking the output of `servo` to ensure that the center value is set appropriately for your servo (usually 1500 or 1520us) and that there is no trim applied (the last value for each servo should be 0).  Install the arm as close to 90 degrees as possible.
+
+Now you can tweak the center position of the servo to make the arm sit at 90-degrees to the servo case using the `servo trim <servo #> <value>`.  Trim values can be positive or negative.  Adjust the trim value until you achieve the desired arm position.  A "perfect" servo setup will be off by no more than one half of a spline on the servo arm (generally around 7.5 degrees of arm rotation), resulting in a servo trim value of no more than +/- 50 or so.  If the helicopter has much more collective+cyclic pitch available than you desire to use, then using higher trim values are not a problem.
+
+`save` your work when you are done.
+
+### Setting correct servo directions
 
 In order to get the swashplate responding correctly to the mixer outputs, it will probably be necessary to reverse the direction of some of the servo outputs.  This can be done by using a negative servo rate instead of a positive servo rate, but there is a helpful servo reverse command to do this work for you.  The best way to figure out which servos need to be reversed is to setup your mixer rules with a default mixing for your servo geometry (e.g. 120-degree as shown earlier) and then power up the servos.  
 
@@ -139,9 +147,7 @@ At this point you should have all of your servo directions set correctly.  Pleas
 
 ### Leveling the swashplate
 
-As with any helicopter head setup, it is best if each cyclic servo arm is installed at 90 degrees to the servo case with the servo centered.  Use `mixer override all 0` to allow the servos to sit at their center position.  It is also worth checking the output of `servo` to ensure that the center value is set appropriately for your servo (usually 1500 or 1520us) and that there is no trim applied (last value on each servo line should be 0).  Install the arm as close to 90 degrees as possible.  
-
-Once you have verified that the servo arms are installed properly, go ahead and level the swashplate.  P.I.Engineer has made an excellent video showing easy ways that this can be checked using a zip tie and tools you already have lying around:  https://www.youtube.com/watch?v=fGcu8SjIab4It 
+Since we already verified the servo arms were setup at 90 degrees in an earlier step, now we can level the swashplate.  P.I.Engineer has made an excellent video showing easy ways that this can be checked using a zip tie and tools you already have lying around:  https://www.youtube.com/watch?v=fGcu8SjIab4It 
 
 It is always best to achieve a level swashplate by adjusting the length of the linkage arms connecting the servo to the swashplate.  Set the links initially to the distance recommended by the manufacturer, and then adjust each one until you have a level swashplate.  If the links are not easily adjustable or if it or if you are feeling exceptionally lazy, you can also adjust the the trim position on each servo up or down to level the swashplate also.  This is not ideal because it adds additional non-linearity to cyclic and collective changes, but small amounts are fine to use if needed.
 
