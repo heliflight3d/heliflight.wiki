@@ -149,7 +149,7 @@ Reference P.I.Engineer's video again to see how to check the swashplate zero col
 
 ### Setting servo travel limits
 
-Now that we have the linkages all setup properly, we should adjust each servo to it's minimum and maximum positions before binding occurs.  Binding can be due to any number of reasons, and it is best if we prevent this from occurring by limiting the maximum possible servo travel.  To do this we will use the "mixer override" and "servo override" CLI commands to find the maximum limits before binding occurs.
+Now that we have the head linkages all setup properly, we should adjust each servo to it's minimum and maximum positions before binding occurs.  Binding can be due to any number of reasons, and it is best if we prevent this from occurring by limiting the maximum possible servo travel.  To do this we will use the "mixer override" and "servo override" CLI commands to find the maximum limits before binding occurs.
 
 In order to set the servo limits you will need to override the servo mixer inputs that are driven by the outputs from the PID controller and Collective RC command.  Heliflight has a CLI command to facilitate this process.  Simply type this into the CLI:  `mixer override all 0`.  The "0" value tells the mixer to set the override values to "0".  This will be set our servos to the "center" or neutral value.
 
@@ -163,25 +163,6 @@ After finding the minimum and maximum servo limits, your new servo settings migh
 * `servo 1 1020 2020 1520 1000 0 0`
 * `servo 2 1070 1870 1520 1000 0 0`
 * `servo 3 1170 1970 1520 1000 0 0`
-* `servo 4 610 855 750 1000 0 0`
-
-Use `servo override all off` when you are finished in order to allow the servos to go back to their center position.
-
-Save your work in the CLI using the "save" command.
-
-To do this we will use the "mixer override" and "servo override" CLI commands to find the maximum limits before binding occurs.  First, override the mixer with `mixer override all 0`
-
-Now you can adjust the position of each servo using the "servo override" CLI command.  Type `servo status` to see the current position of each servo.  Then type `servo override <servo #> <value>` to move the servo to a new position.  The value is the raw microsecond output value that the servo output will be set to.  First adjust this value up from 1520 until the servo just begins to bind (usually around 2020), and then back it off just a bit.  You can rapidly change this value by first setting it in the CLI and then using the up-arrow key on your keyboard to bring the previous command back up.  Simply backspace 2-3 times and then type in the new setting you want until you find the proper setting.  Note that the `servo override` command will not drive a servo past the output limit configured with the `servo` command discussed above.  That is why you need to be sure that the output limits are initially set to the manufacturer's specified limits for your servos before you begin finding the min/max values appropriate for your particular helicopter.
-
-Once you have found the maximum override value without binding for this servo, note that value.  Then do the same, adjusting down from 1520 until you find the lower limit (usually around 1020).  Now that you have found the max and min limits without binding, use the `servo` command discussed earlier to permanently set the min and max values for each servo output (originally 1020 and 2020). 
-
-This is also a good time to find the center position of the tail servo.  Zero pitch is a fine setting for the tail servo center position.  It is also okay to have a little bit of pitch so long as it is in the direction that offsets the torque of the main motor.  Otherwise the tail may hunt a bit during spool-up until the integral term can find the right amount of offset.
-
-After finding the minimum and maximum servo limits, your new servo settings might be something like:
-* `servo 1 1020 2020 1520 1000 0 0`
-* `servo 2 1070 1870 1520 1000 0 0`
-* `servo 3 1170 1970 1520 1000 0 0`
-* `servo 4 610 855 732 1000 0 0`
 
 Use `servo override all off` when you are finished in order to allow the servos to go back to their center position.
 
@@ -231,7 +212,30 @@ You can adjust the pidsum_limit setting later and it will have no impact on the 
 
 ### Tail servo setup & mixer scaling
 
+*** TO BE DONE ***
+
+The first step to setting up the tail servo is to set the center position.  The optimal setup would be Zero blade pitch is the best setting for the tail servo center position.  Typically you would setup the tail servo so that zero blade pitch corresponds 
+
+This is also a good time to find the center position of the tail servo.  Zero pitch is a fine setting for the tail servo center position.  It is also okay to have a little bit of pitch so long as it is in the direction that offsets the torque of the main motor.  Otherwise the tail may hunt a bit during spool-up until the integral term can find the right amount of offset.
+
+Since we setup the tail servo limits at the beginning of this process, we just need to set the tail servo direction and center trim.
+
+The tail of the helicopter controls rotation on the yaw axis.  So before we start, go ahead and disable the mixer override on the stabilized yaw axis using the command  `mixer override SY off`
+
+To ensure that the PID controller moves the tail in the correct direction, you will first need to rotate the main shaft in the correct rotation direction for the main blades and observe the direction of rotation of the tail blade grips.  You are looking to find the side of the tail blade grips that will be the leading edge.  Then, when you give a yaw command the tail servo will turn the tail blade grips to create pitch in the tail blades.  When we move the Yaw stick on the transmitter, we will be looking to observe the movement of the leading edge of the the tail blade grips.  The leading edge of the tail blades will effectively be "pulling" the tail in the direction that it moves.  If you give right yaw on the stick you should observe the leading edge of the tail blade grip rotating such that the tail will be pulled left and the helicopter will rotate clockwise.  If the blade grips rotate in the opposite direction, just type into the CLI:  `mixscale SY -1000` in order to reverse the stabilized yaw output from the default value of 1000.  
+
+It is also worth noting here that Heliflight currently only supports helicopters with clockwise main blade rotation.  This should be easily fixable in the source code, but no configuration parameter has been made yet.  The main problem is that all of the Yaw feedforward compensations will be in the wrong direction for helicopters with counter-clockwise main blade rotation.
+
+Next we are going to scale the stabilized yaw input to the mixer so that our yaw axis PID gains will be close to correct without much tuning.  Override the stabilized yaw input to the mixer to a value of 1000 with the command `mixer override SY 1000`.  The tail servo should move to it's maximum limit. 
+ Now, adjust your mixscale value towards zero until the tail servo begins to move off of i
+
+I have been scaling my helicopters to "740" maximum servo range.  For example, on my helicopter with a 760us tail servo with min/max range of 610-855us (855-610=245us total range) I scaled it to 740 by calculating 245/740=0.33.  I then changed the "rate" on my Yaw channel smix rule to -330 instead of -1000, which allows me to use similar gains on that 760us tail servo (overall range of 245us) as I do on my Gaui X3 with a 1520us center tail servo (overall range of 740us).  The alternative would have been to instead reduce my tail gains on the helicopter with the 760us servo down to 33% of the gains on the Gaui X3.
+
+The mixer rule for a 0.33 multiplier on the Yaw axis might look like this:
+* `mixer rule 8 set  SY  S4  0   -330  -1000  1000`
+
+
 Next you need to set the center position of the tail servo.  Zero pitch is a fine setting for the tail servo center position.  It is also okay to have a little bit of base pitch so long as it is in the direction that offsets the torque of the main motor.  Otherwise the tail may hunt a bit during spool-up until the integral term can find the right amount of offset.
 
 
-*** TO BE DONE ***
+
