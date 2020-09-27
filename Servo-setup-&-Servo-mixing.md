@@ -139,13 +139,13 @@ At this point you should have all of your servo directions set correctly.  Pleas
 
 ### Leveling the swashplate
 
-As with any helicopter head setup, it is best if each cyclic servo arm is installed at 90 degrees to the servo case with the servo centered.  Use `mixer override all 0` to allow the servos to sit at their center position.  It is also worth checking the output of `servo` to ensure that the center value is set appropriately for your servo (usually 1500 or 1520us) and that there is no trim applied (last value on each servo line should be 0).
+As with any helicopter head setup, it is best if each cyclic servo arm is installed at 90 degrees to the servo case with the servo centered.  Use `mixer override all 0` to allow the servos to sit at their center position.  It is also worth checking the output of `servo` to ensure that the center value is set appropriately for your servo (usually 1500 or 1520us) and that there is no trim applied (last value on each servo line should be 0).  Install the arm as close to 90 degrees as possible.  
 
 Once you have verified that the servo arms are installed properly, go ahead and level the swashplate.  P.I.Engineer has made an excellent video showing easy ways that this can be checked using a zip tie and tools you already have lying around:  https://www.youtube.com/watch?v=fGcu8SjIab4It 
 
 It is always best to achieve a level swashplate by adjusting the length of the linkage arms connecting the servo to the swashplate.  Set the links initially to the distance recommended by the manufacturer, and then adjust each one until you have a level swashplate.  If the links are not easily adjustable or if it or if you are feeling exceptionally lazy, you can also adjust the the trim position on each servo up or down to level the swashplate also.  This is not ideal because it adds additional non-linearity to cyclic and collective changes, but small amounts are fine to use if needed.
 
-`servo trim <servo #> <trim value>' will adjust the center trim of a servo.  Positive trim values will move that corner of the swashplate towards positive pitch (usually up), and negative trim values will move that corner of the swashplate towards negative pitch (usually down).
+Use the command `servo trim <servo #> <trim value>` to adjust the center trim of a servo.  Positive trim values will move that corner of the swashplate towards positive pitch (usually up), and negative trim values will move that corner of the swashplate towards negative pitch (usually down).
 
 ### Setting the swashplate zero collective position
 
