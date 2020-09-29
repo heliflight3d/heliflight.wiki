@@ -206,9 +206,30 @@ Once you have found the value that achieves your desired cyclic pitch, go ahead 
 
 You can adjust the pidsum_limit setting later and it will have no impact on the operation of Heliflight other than increasing or decreasing the amount of cyclic pitch available to you.
 
-### Setting maximum collective pitch
+### Setting collective pitch reference and maximum collective pitch
 
-*** TO BE DONE ***
+First do:
+* `mixer override all on`
+* `mixscale SC 1000`
+
+Next adjust  `mixer override SC <value>`  until you achieve 8 degrees of collective pitch.
+
+Now  `set collective_reference = <value found above>`   in order to set the 8 degree collective reference for Heliflight.
+
+Then we'll override the collective input to the mixer to it's maximum value:   `mixer override SC 1000`
+
+Now adjust  `mixscale SC <value>`   until you get your desired maximum collective pitch you wish to use with the helicopter.
+
+Type  `save`  to save your changes.
+
+Note:  If you ever want to increase or decrease the maximum collective pitch in the future, just do the following to find your new mixscale value:
+* `mixer override all on`
+* `mixer override SC 1000`
+* Adjust   `mixscale SC <value>`   until you achieve your new desired max collective pitch.
+* `save`  to save your changes
+
+Your collective feedforward tail and governor gains and rescue collective setting will be unaffected by this maximum collective change since they all take this scaling factor into account.
+
 
 ### Tail servo setup & mixer scaling
 
