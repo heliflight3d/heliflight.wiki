@@ -230,33 +230,44 @@ Note:  If you ever want to increase or decrease the maximum collective pitch in 
 
 Your collective feedforward tail and governor gains and rescue collective setting will be unaffected by this maximum collective change since they all take this scaling factor into account.
 
+## Tail servo setup
 
-### Tail servo setup & mixer scaling
+NOTES:  
+* If you have a motor-driven tail, skip this section and configure the tail motor in the motor setup wiki article later on.
+* Heliflight currently only supports helicopters with clockwise main blade rotation.  This should be easily fixable in the source code, but no configuration parameter has been made yet.  The main difference is that all of the Yaw feedforward compensations will be in the wrong direction for helicopters with counter-clockwise main blade rotation.
 
-*** TO BE DONE ***
+The first step to setting up the tail servo is to set the center position.  Override the mixer so that the stabilized yaw channel will be zero, which will force the tail servo (servo 4) to the center position defined in the initial servo setup we did earlier.  
+* `mixer override all 0`
 
-The first step to setting up the tail servo is to set the center position.  The optimal setup would be Zero blade pitch is the best setting for the tail servo center position.  Typically you would setup the tail servo so that zero blade pitch corresponds 
+Now install the servo horn on the tail servo so that it will make a 90-degree angle with the tail pushrod.  Next, adjust the length of the tail pushrod so that the tail pitch linkage is in it's neutral position.  On some helicopter designs this may give 0 degrees of pitch, and other others it may give a small amount of default pitch in the tail blades.  Either way is fine, but it is best if any default pitch is in the direction that offsets the torque of the main motor.  Otherwise the tail may drift a bit during spool-up until the integral term can find the right amount of offset needed to prevent the helicopter from rotating.  See the end of this section if you need help identifying which direction of blade pitch will offset the main motor torque.
 
-This is also a good time to find the center position of the tail servo.  Zero pitch is a fine setting for the tail servo center position.  It is also okay to have a little bit of pitch so long as it is in the direction that offsets the torque of the main motor.  Otherwise the tail may hunt a bit during spool-up until the integral term can find the right amount of offset.
+At this point you want to find the minimum and maximum limits for the tail servo movement before it binds.  This will be a similar process to the how we found the limits to the cyclic servos.  We will use the `servo override <servo #> <value>` command to move the servo off of center and find the point where it begins to bind.  Enter a value above center (such as 825 for a 760uS center servo) like so:  `servo override 4 825`
 
-Since we setup the tail servo limits at the beginning of this process, we just need to set the tail servo direction and center trim.
+Observe the position of the tail pitch slider and continue adjusting the override up until it is almost binding.  If you hear the servo making noises like it is binding as you reach the end of the tail pitch slider travel, back the override value off a bit until it is no longer making noises.  Make a note of the final servo override value for the maximum endpoint.
 
-The tail of the helicopter controls rotation on the yaw axis.  So before we start, go ahead and disable the mixer override on the stabilized yaw axis using the command  `mixer override SY off`
+Repeat the process by moving down from center to find the minimum servo output value.  Start with something like:  `servo override 4 680` and continue down in the same manner as before.  Make a note of the final servo override value for the minimum endpoint.
 
-To ensure that the PID controller moves the tail in the correct direction, you will first need to rotate the main shaft in the correct rotation direction for the main blades and observe the direction of rotation of the tail blade grips.  You are looking to find the side of the tail blade grips that will be the leading edge.  Then, when you give a yaw command the tail servo will turn the tail blade grips to create pitch in the tail blades.  When we move the Yaw stick on the transmitter, we will be looking to observe the movement of the leading edge of the the tail blade grips.  The leading edge of the tail blades will effectively be "pulling" the tail in the direction that it moves.  If you give right yaw on the stick you should observe the leading edge of the tail blade grip rotating such that the tail will be pulled left and the helicopter will rotate clockwise.  If the blade grips rotate in the opposite direction, just type into the CLI:  `mixscale SY -1000` in order to reverse the stabilized yaw output from the default value of 1000.  
+Now you can update the `servo` entry for servo number four with the new minimum and maximum endpoints.  Use the command:
+* `servo 4 <min_value> <max_value> <center_value> 1000 0 0`
 
-It is also worth noting here that Heliflight currently only supports helicopters with clockwise main blade rotation.  This should be easily fixable in the source code, but no configuration parameter has been made yet.  The main problem is that all of the Yaw feedforward compensations will be in the wrong direction for helicopters with counter-clockwise main blade rotation.
+`save` your work so far.
 
-Next we are going to scale the stabilized yaw input to the mixer so that our yaw axis PID gains will be close to correct without much tuning.  Override the stabilized yaw input to the mixer to a value of 1000 with the command `mixer override SY 1000`.  The tail servo should move to it's maximum limit. 
- Now, adjust your mixscale value towards zero until the tail servo begins to move off of i
+Next we need to determine the proper movement direction of the tail servo.  We are going to turn off the mixer and servo overrides and use the yaw stick on our transmitter to test this.  Again, it is important to first ensure that the "Receiver" tab in Configurator shows the aircraft rotating in the proper direction when you move the yaw stick on your transmitter.  Yawing right on the stick should rotate the nose of the helicopter model to the right (clockwise) when the helicopter is right-side up.
 
-I have been scaling my helicopters to "740" maximum servo range.  For example, on my helicopter with a 760us tail servo with min/max range of 610-855us (855-610=245us total range) I scaled it to 740 by calculating 245/740=0.33.  I then changed the "rate" on my Yaw channel smix rule to -330 instead of -1000, which allows me to use similar gains on that 760us tail servo (overall range of 245us) as I do on my Gaui X3 with a 1520us center tail servo (overall range of 740us).  The alternative would have been to instead reduce my tail gains on the helicopter with the 760us servo down to 33% of the gains on the Gaui X3.
+Disable the mixer and servo overrides if they are still on:
+* `mixer override all off`
+* `servo override all off`
 
-The mixer rule for a 0.33 multiplier on the Yaw axis might look like this:
-* `mixer rule 8 set  SY  S4  0   -330  -1000  1000`
+To ensure that the PID controller moves the tail in the correct direction, you will first need to rotate the main shaft by hand in the correct rotation direction for the main blades and observe the direction of rotation of the tail blade grips.  You are looking to find the side of the tail blade grips that will be the leading edge of the tail blades.  When we move the Yaw stick on the transmitter, we will be observing the movement of the leading edge of the the tail blade grips.  The leading edge of the tail blades will effectively be "pulling" the tail in the direction that it moves off of center.  If you give right yaw on the stick you should observe the leading edge of the tail blade grip rotating such that the tail will be pulled left and the helicopter will rotate clockwise.  If the blade grips rotate in the opposite direction, just type into the CLI:  `servo reverse 4` in order to reverse the output of the yaw servo.  
 
+Next we are going to scale the stabilized yaw input to the mixer so that our yaw axis PID gains will take into account the width of the servo's PWM input range.  This allows similar yaw axis gains to be used on helicopters with different tail servo types.
+* For 1500 & 1520uS tail servos, use:   `mixscale SY 1000`
+* For 760uS tail servos, use:   `mixscale SY  400`
 
-Next you need to set the center position of the tail servo.  Zero pitch is a fine setting for the tail servo center position.  It is also okay to have a little bit of base pitch so long as it is in the direction that offsets the torque of the main motor.  Otherwise the tail may hunt a bit during spool-up until the integral term can find the right amount of offset.
+`save`  your changes and continue on to the next section.  The tail servo and mixer yaw axis setup is complete!
 
+## Motor setup and motor mixing
+
+Next, continue on to the Wiki article about motor setup and motor mixing.
 
 
