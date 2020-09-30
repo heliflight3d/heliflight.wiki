@@ -68,3 +68,35 @@ If you have set a soft-start spool-up time, the governor will allow a 5 second l
 While the throttle pass-through mode does not use an RPM signal to operate, it is highly enouraged to provide an RPM input to Heliflight so that it can be used for RPM-based vibration filtering.  Please also set the `gov_gear_ratio` setting appropriately.  The setting should be 1000x the main gear ratio of your heli.
 
 That is all it takes to get your throttle pass-through setup properly in Heliflight.
+
+# Tail motor configuration
+
+If you are using a helicopter with a motor-driven tail, you will need to configure the tail motor settings.  Skip this section if you have a servo driven tail.
+
+First, ensure that you have a motor resource setup for MOTOR 2.  See the section at the top of this article if you have not done this yet.  You will also want to check to be sure that you have the correct tail motor ESC settings.  If it's a BlHeliS or BlHeli32 ESC, use the correct BlHeli Configurator to do make any changes.  The tail ESC should be setup for DSHOT operation with braking enabled, damped mode enabled, and maximum ramp-up power.
+
+Now that the tail ESC settings are configured properly, we will want to set the minimum throttle value for the tail motor.  This is important so that we can ensure the tail motor will not stop in flight.  We will set the default minimum throttle for the tail motor while armed using the `dshot_idle_value` setting.  Make sure that the main and tail blades are removed, and then power up the helicopter.  Go into the "Motors" tab of Configurator and arm the flight controller using the switch in the GUI.  Now, slowly increase the tail motor throttle until it just begins to spin.  Note the throttle value shown.  Go back into the CLI and se the following command to setup the tail motor idle value to the throttle value you just found:
+* `set dshot_idle_value = <throttle_value>`
+* `save`  your change.
+
+This is also a good time to check and ensure the tail motor is rotating in the correct direction.  The thrust from the tail propeller should counter-act the main motor torque (for clockwise main blade rotation the heli will try to rotate counter-clockwise, so the tail prop should push air to the right when looking down at the helicopter).  If you need to reverse the tail motor rotation you can do this in your ESC configuration tool or by swapping any two of the tail motor wires, whichever way is easiest.
+
+Next, add the mixer rule needed to pass the output of the PID controller's yaw axis calculations to the tail motor governor (G2).  Check the `mixer` command to see what rules you already have defined (if any).  Delete any rules dealing with servo #4 (the tail servo) if they exist.  If there is already a rule for the tail motor (input "G2" and output "M2"), check that it matches the rule below.  If you need to change an existing rule, just send a new mixer command with the same rule number as the existing rule.  If there is no existing rule, just choose the next available rule number and issue the command below:
+* `mixer rule <rule_#> set G2 M2 0 1000 -1000 1000`
+
+Then we will configure the mixer scaling and pidsum_limit_yaw to give full output:
+* `mixscale SY 1000`
+* `set pidsum_limit_yaw = 500`
+
+The next thing we need to do is configure the main motor governor so that it will assist the tail motor when the tail motor is asked to provide reverse thrust (which it cannot do).  We'll set this to 46 by default:
+* `set gov_tailmotor_assist_gain = 46`
+
+Finally, it is a good idea to setup a base thrust for the tail motor that will be used as a base for the PID controller to work off of.
+* `set yaw_base_thrust = 100`
+
+`save`  your changes.  You have completed the tail motor setup.
+
+
+### PID Controller Tuning & Flight Settings
+
+Head over to the PID Controller Tuning & Flight Settings article next.
